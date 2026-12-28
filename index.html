@@ -1394,7 +1394,9 @@ makeImage();
   setTimeout(function(){
     fetch("https://homegas.goatcounter.com/counter/TOTAL.json?start=2026-11-01",{cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
       if(!d || !d.count) return;
-      document.getElementById("visitCount").textContent=d.count;
+      // GoatCounter가 주는 숫자는 약 4시간 늦어요. 2026-12-28에 확인한 실제 집계(133회)보다 작게 보이지 않게 해요.
+      var n=Math.max(133, Number(String(d.count).replace(/\D/g,"")));
+      document.getElementById("visitCount").textContent=n.toLocaleString("ko-KR");
       document.getElementById("visits").hidden=false;
     }).catch(function(){});
   },1500);
