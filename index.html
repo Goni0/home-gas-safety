@@ -1388,16 +1388,23 @@ makeImage();
 <!-- 방문자 집계: GoatCounter (쿠키·개인정보 수집 없음). 관리 화면: https://homegas.goatcounter.com -->
 <script data-goatcounter="https://homegas.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
-// 누적 조회수 표시: GoatCounter 설정에서 "Allow adding visitor counts on your website"를 켜야 보여요. 꺼져 있으면 아무것도 안 나와요.
+// 누적 조회수 표시: 열릴 때마다 Abacus 카운터를 1 올리고 그 값을 바로 보여줘요.
+// BASE = 기존 GoatCounter 집계에서 이어받은 시작값(2026-12-28 기준 38회).
+// Abacus가 응답하지 않으면 GoatCounter 숫자(약 4시간 늦게 갱신)를 대신 보여줘요.
 (function(){
   if(!/github\.io$/.test(location.hostname)) return;
-  setTimeout(function(){
-    fetch("https://homegas.goatcounter.com/counter/TOTAL.json?start=2026-11-01",{cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
-      if(!d || !d.count) return;
-      document.getElementById("visitCount").textContent=d.count;
-      document.getElementById("visits").hidden=false;
-    }).catch(function(){});
-  },1500);
+  var BASE=38;
+  function show(n){
+    document.getElementById("visitCount").textContent=n;
+    document.getElementById("visits").hidden=false;
+  }
+  function json(r){ if(!r.ok) throw new Error(r.status); return r.json(); }
+  fetch("https://abacus.jasoncameron.dev/hit/goni0.github.io/home-gas-safety",{cache:"no-store"}).then(json).then(function(d){
+    if(typeof d.value!=="number") throw new Error("no value");
+    show((BASE+d.value).toLocaleString("ko-KR"));
+  }).catch(function(){
+    fetch("https://homegas.goatcounter.com/counter/TOTAL.json?start=2026-11-01").then(json).then(function(d){ if(d.count) show(d.count); }).catch(function(){});
+  });
 })();
 </script>
 
